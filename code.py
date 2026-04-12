@@ -14,15 +14,24 @@ import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import variance_inflation_factor
 from linearmodels.panel import PanelOLS
 
-
 # diagram style
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",
-    "font.size": 11,
-    "axes.titlesize": 13,
-    "axes.labelsize": 11,
-    "figure.figsize": (6, 4)
+    "font.family": "serif",
+    "font.serif": ["Times New Roman"],
+
+    "font.size": 18,
+    "axes.titlesize": 18,
+    "axes.labelsize": 16,
+    "xtick.labelsize": 14,
+    "ytick.labelsize": 14,
+
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+
+    "axes.grid": False,  # we’ll control grid manually
 })
+
+FIG_SIZE = (10, 6)
 
 # read data
 
@@ -89,7 +98,7 @@ df.groupby("Year")["gdp"].describe()
 
 plt.hist(df["gdp"], bins=8)
 
-fig, ax = plt.subplots()
+fig, ax = plt.subplots(figsize=FIG_SIZE)
 
 ax.hist(
     df["gdp"],
@@ -98,15 +107,11 @@ ax.hist(
     linewidth=0.8
 )
 
-ax.set_title("Distribution of GDP per Capita (USD)")
+ax.set_title("Distribution of GDP per Capita (USD)", pad=10)
 ax.set_xlabel("GDP per Capita (USD)")
 ax.set_ylabel("Frequency")
 
-ax.spines["top"].set_visible(False)
-ax.spines["right"].set_visible(False)
-
 plt.tight_layout()
-
 plt.show()
 
 df["gdp_log"] = np.log(df["gdp"])
@@ -264,21 +269,25 @@ rank_pivot = df_core.pivot(index='Year', columns='Country', values='rank').sort_
 years = rank_pivot.index
 last_year = years.max()
 
-fig, ax = plt.subplots(figsize=(10, 6))
+fig, ax = plt.subplots(figsize=FIG_SIZE)
 
 for country in rank_pivot.columns:
     y = rank_pivot[country].where(rank_pivot[country] <= 10)
 
-    # If the country is never in the top 5, skip it
     if y.notna().sum() == 0:
         continue
 
-    ax.plot(years, y, marker='o', linewidth=2, alpha=0.9)
+    ax.plot(
+        years,
+        y,
+        marker='o',
+        linewidth=1.8
+    )
 
     last_idx = y.last_valid_index()
     if last_idx is not None:
         ax.text(
-            last_idx + 0.1,              
+            last_idx + 0.1,
             y.loc[last_idx],
             country,
             va='center',
@@ -288,14 +297,11 @@ for country in rank_pivot.columns:
 ax.invert_yaxis()
 ax.set_ylim(10.5, 0.5)
 
-ax.set_title("AI Readiness – Top 10 countries by year", pad=12)
+ax.set_title("AI Readiness – Top 10 Countries by Year", pad=10)
 ax.set_xlabel("Year")
 ax.set_ylabel("Rank (1 = best)")
 
 ax.grid(True, axis='y', alpha=0.3)
-ax.spines['top'].set_visible(False)
-ax.spines['right'].set_visible(False)
-
 ax.set_xticks(years)
 
 plt.tight_layout()
